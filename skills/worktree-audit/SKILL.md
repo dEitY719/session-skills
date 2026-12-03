@@ -6,6 +6,7 @@ description: >-
   chain to session:worktree-teardown. Use for /session:worktree-audit, "워크트리
   삭제가 안 돼", "이거 누가 만들었어", "커밋해야 해?", "버려도 되나?", "cleanup
   worktree leftovers".
+disable-model-invocation: true
 license: MIT
 allowed-tools: Bash, Read, Grep, Glob
 metadata:
@@ -64,8 +65,7 @@ HINTs are suggestions. Weigh them with `references/artifact-patterns.md`:
 | discard | untracked only: symlink (target confirmed), setup-regenerable, cache, lock | Remove safely now |
 | preserve | unique data: eval results, logs, dumps | Ask the user, or archive first, then remove |
 
-A gitignore-gap artifact that is also regenerable is discarded now **and** gets
-the follow-up issue.
+A gitignore-gap artifact that is also regenerable is discarded now **and** gets the follow-up issue.
 
 ## MUST NOT
 
