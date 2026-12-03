@@ -6,6 +6,7 @@ description: >-
   "컨텍스트 다 찼어", "hand off this session".
   *완료* 기록은 gh-issue:issue-create, 재개는 session:restart /
   session:resume-after-limit.
+disable-model-invocation: true
 allowed-tools: Bash, Read, Write, Grep, TaskList
 license: MIT
 metadata:

@@ -4,6 +4,7 @@ description: >-
   세션 종료 전 남은 작업을 5개 항목으로 감사해 `[OK]`/`[BLOCKED]` 판정만 내리는 read-only 스킬 — 저장소를
   전혀 바꾸지 않고, 그린이면 `/exit` 안내만 한다(대신 실행하지 않는다). Use for /session:close, "세션
   닫아도 되나", "audit this session before I close it". 인계는 session:handoff.
+disable-model-invocation: true
 allowed-tools: Bash, Read, Grep, TaskList
 compatibility:
   network: optional

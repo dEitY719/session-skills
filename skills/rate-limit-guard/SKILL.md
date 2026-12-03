@@ -5,6 +5,7 @@ description: >-
   /session:rate-limit-guard, "rate limit 걸려도 자동 재개", "퇴근하면서 작업 시키고 limit 풀리면
   이어가게", "auto-resume after my token limit resets". 재개 실행은
   session:resume-after-limit 몫.
+disable-model-invocation: true
 allowed-tools: Bash, Read, Write, CronCreate, CronDelete
 license: MIT
 metadata:

@@ -5,6 +5,7 @@ description: >-
   session:worktree-spawn. Run from the MAIN repo with the worktree path as
   an argument. Use for /session:worktree-teardown, "작업 끝", "워크트리 정리", "워크트리
   제거", "cleanup worktree".
+disable-model-invocation: true
 license: MIT
 allowed-tools: Bash, Read, Grep, Glob, ExitWorktree
 metadata:
