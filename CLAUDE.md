@@ -19,7 +19,7 @@ moments a session stalls, ends, or needs a workspace of its own:
 | `resume-after-limit` | The reset arrives | What that cron invokes: reads the state file, verifies the worktree, pre-arms the next cycle, re-runs the wrapped command. |
 | `schedule` | Something should happen in N minutes | Generic session-local one-shot deferral of any slash command or task. |
 | `worktree-spawn` | Parallel work starts | Creates `../<project>-<agent>-<N>` on `wt/<agent>/<N>`, handling agent detection, index collision, base-ref resolution, and `git-crypt`. |
-| `worktree-audit` | Leftovers block a worktree removal | Identifies each untracked/modified entry, judges commit / gitignore gap / discard / preserve, disposes of the safe ones, chains to `worktree-teardown`. |
+| `worktree-audit` | Leftovers block a worktree removal | Identifies each untracked/modified entry, judges commit / gitignore gap / discard / preserve, safely processes verified artifacts and delegates commit/PR; removal requires an explicit request and confirmed merge. |
 | `worktree-teardown` | Parallel work ends | Removes the worktree, syncs main, deletes the branch. The destructive one. |
 
 Two of these are pairs, and the pairing is load-bearing:
@@ -166,20 +166,16 @@ These are acceptance criteria carried over from dotfiles, not advice:
   `--force` is the user's explicit override, never the agent's shortcut past a
   block. Sync main *before* deleting the branch so `git branch -d` can verify
   merge status.
-- **`session:worktree-audit` collects evidence, the model judges.**
-  `lib/audit.sh` never deletes or edits anything; it prints `HINT:` lines, not
-  verdicts. The skill deletes only on a **discard** verdict, and only
-  untracked entries that are a symlink, regenerable (cache, `node_modules`, a
-  real `.venv`, build output, lock), or recreated by a documented setup script:
-  a symlink with `rm <link>` after confirming the target survives (never `-r`
-  or a trailing slash), a real directory with `rm -r <dir>` (no trailing slash)
-  after `[ ! -L <dir> ]`. Preserve-verdict data (logs, dumps, eval results) is
-  removed only with the user's explicit confirmation. It never edits
-  `.gitignore` or other repo files (it proposes a follow-up issue), never
-  commits or pushes (a "commit" verdict or unpushed commits hand off to
-  `gh-pr:commit` / `gh-pr:create` / `session:handoff`), and never runs
-  `git worktree remove` — removal goes through `session:worktree-teardown`,
-  with `--force` only on the user's word.
+- **`session:worktree-audit` collects evidence and preserves work.** Its
+  `lib/audit.sh` is read-only and emits hints, not verdicts. The default flow
+  classifies entries, safely handles verified generated artifacts, and delegates
+  related work to `gh-pr:commit` and `gh-pr:create` only after checking the
+  destination and entire branch range. `--audit-only` makes no changes.
+  Preserve uncertain or sensitive work; tracked revert requires documented
+  regeneration or explicit path instructions, a lossless external backup and
+  immediate state revalidation. Never edit `.gitignore`. Only an explicit
+  removal request, a linked checkout, clean state and a confirmed merge allow
+  handoff to `session:worktree-teardown`; never infer merge from a push or PR.
 - **`session:worktree-spawn`'s `lib/spawn.sh` never nests a worktree**: paths come from the main
   worktree (`git-common-dir`), so a call from inside a linked worktree spawns a
   sibling, or adopts the current one (`[OK] Worktree already isolated`, exit 0)

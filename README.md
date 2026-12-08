@@ -26,7 +26,7 @@ this repo owns no shared assets — it links out for the
 | `resume-after-limit` | `/session:resume-after-limit [<command>]` | **[Claude Code only]** What that cron invokes. Reads the state file, stops hard on a worktree mismatch, pre-arms the next cycle, re-runs the wrapped command, cleans up on success. |
 | `schedule` | `/session:schedule [--time M] "<command>"` | **[Claude Code only]** Generic session-local deferral: run any slash command or task in M minutes (default 5). One-shot; the built-in `/loop` is for recurring interval runs. |
 | `worktree-spawn` | `/session:worktree-spawn [--ai <name>] [--task <slug>] [--base <ref>] [--dry-run] [--no-enter] [<branch>]` | Creates `../<project>-<agent>-<N>` on a `wt/<agent>/<N>` branch so parallel agents do not collide. Detects the agent, picks the next free index, resolves the base ref, and handles `git-crypt` repos. |
-| `worktree-audit` | `/session:worktree-audit [<checkout-path>]` | Explains every untracked or modified leftover that blocks a worktree removal — who made it, when, and why — and judges it commit / gitignore gap / discard / preserve. Removes only the safe cases (a symlink via `rm <link>` once its target is confirmed), never edits `.gitignore` or commits, then chains to `worktree-teardown`. |
+| `worktree-audit` | `/session:worktree-audit [<checkout-path>] [--audit-only]` | Audits and classifies leftovers, safely cleans verified artifacts and delegates related work to `gh-pr:commit` and `gh-pr:create`. Read-only with `--audit-only`; linked-worktree removal requires an explicit request and confirmed merge. |
 | `worktree-teardown` | `/session:worktree-teardown <worktree-path> [--force] [--keep-branch] [--dry-run]` | Removes the worktree, syncs main, deletes the branch. **The destructive one** — blocks on uncommitted or unpushed work unless you pass `--force`. |
 
 ### Visual guides and worked examples (GitHub Pages)
@@ -69,7 +69,7 @@ its `Next:` line points at `handoff`.
 | `resume-after-limit` | The same, plus `.claude/.rate-limit-guard.json` written by the guard — or an explicit `<command>` argument. |
 | `schedule` | Claude Code's `CronCreate` and `python3`. |
 | `worktree-spawn` | `git` and a writable parent directory of the main worktree (a call from a linked worktree spawns a sibling of main). Optional: a `git-crypt` key at `~/.config/git-crypt/<repo>.key` for auto-unlock. |
-| `worktree-audit` | `bash` and `git`; run it from the main repo or the worktree. |
+| `worktree-audit` | `bash`, `python3`, `git`, `gh`, and the `gh-pr:commit` / `gh-pr:create` skills for the default commit/PR flow. `--audit-only` is read-only. |
 | `worktree-teardown` | `git`, run from the main repo with the worktree path as an argument. |
 
 ## Install

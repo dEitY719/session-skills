@@ -15,7 +15,7 @@ nine.
 | `resume-after-limit` | `@./skills/resume-after-limit/SKILL.md` | **Cannot run on Gemini CLI** — it is what `rate-limit-guard`'s cron invokes. |
 | `schedule` | `@./skills/schedule/SKILL.md` | **Cannot run on Gemini CLI** — needs `CronCreate`. |
 | `worktree-spawn` | `@./skills/worktree-spawn/SKILL.md` | Starting isolated work: create `../<project>-<agent>-<N>` on a `wt/<agent>/<N>` branch so parallel agents do not collide. |
-| `worktree-audit` | `@./skills/worktree-audit/SKILL.md` | Untracked or modified leftovers block a worktree removal: identify each, judge commit / gitignore gap / discard / preserve, dispose of the safe ones, then hand off to `worktree-teardown`. |
+| `worktree-audit` | `@./skills/worktree-audit/SKILL.md` | Untracked or modified leftovers block a worktree removal: identify each, judge commit / gitignore gap / discard / preserve, and safely delegate commit / PR. Removal requires an explicit request and confirmed merge. |
 | `worktree-teardown` | `@./skills/worktree-teardown/SKILL.md` | The work in a worktree is done: remove the worktree, sync main, delete the branch. Destructive — read the safety rules. |
 
 Each skill's `references/` directory holds the detail it loads on demand, and
@@ -47,9 +47,10 @@ up front, and do not reimplement `lib/` in prose.
   check the state of issues and PRs this session created.
 - **`rate-limit-guard`, `resume-after-limit`, `schedule`** need Claude Code's
   `CronCreate` / `CronDelete`. There is no Gemini equivalent.
-- **`worktree-spawn`, `worktree-audit`, `worktree-teardown`** need only `git`
-  (plus `bash` for `worktree-audit`'s `lib/audit.sh`) and a writable parent
-  directory. `worktree-spawn` additionally handles `git-crypt` repos.
+- **`worktree-spawn` and `worktree-teardown`** need `git` and a writable parent
+  directory. `worktree-audit` needs `bash`, `python3` and `git` for evidence and decisions, and `gh`,
+  `gh-pr:commit` and `gh-pr:create` for its default commit/PR flow.
+  `worktree-spawn` additionally handles `git-crypt` repos.
 
 ## Tool mapping for Gemini CLI
 
@@ -115,17 +116,13 @@ On Antigravity read `antigravity-tools.md` in that same directory instead —
   user's explicit override, not yours, and on Antigravity you must get that
   answer in the conversation. Sync main before deleting the branch so
   `git branch -d` can verify merge status.
-- **`worktree-audit` disposes of nothing it has not identified.** It deletes
-  only on a discard verdict, and only untracked entries that are a symlink or
-  regenerable / setup-documented (cache, `node_modules`, a real `.venv`, build
-  output, lock). A symlink is removed with `rm <link>` only after its target is
-  confirmed to exist — never `-r` or a trailing slash, which walks into the
-  target; a real directory with `rm -r <dir>` (no trailing slash) only after
-  `[ ! -L <dir> ]`. Preserve-verdict data (logs, dumps, eval results) needs the
-  user's confirmation. It never edits `.gitignore` or other repo files (it
-  proposes a follow-up issue), never commits or pushes (a "commit" verdict or
-  unpushed commits are handed off), and never runs `git worktree remove`
-  itself — removal goes through `worktree-teardown`.
+- **`worktree-audit` preserves uncertain work.** The default flow may clean
+  verified generated artifacts and delegates related changes to `gh-pr:commit`
+  and `gh-pr:create` after destination and full-range checks; `--audit-only`
+  makes no changes. Tracked reverts require evidence or explicit path
+  instructions and a lossless backup. It never edits `.gitignore`. Only an
+  explicit removal request and confirmed merge permit the `worktree-teardown`
+  handoff. Never infer a merge from a push or open PR.
 - **`worktree-spawn`'s `lib/spawn.sh` never nests a worktree.** Paths come from the main
   worktree, so a call from a linked worktree spawns a sibling, or adopts the
   current one when its branch matches `--task`. In a `git-crypt`

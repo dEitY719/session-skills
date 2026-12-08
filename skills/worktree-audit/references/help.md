@@ -3,48 +3,32 @@
 ## Synopsis
 
 ```
-/session:worktree-audit [<checkout-path>]
+/session:worktree-audit [<checkout-path>] [--audit-only]
 /session:worktree-audit [-h | --help | help]
 ```
 
-Defaults to the current checkout. The audit itself is read-only and runs from
-the main repo or from inside the worktree.
+The target defaults to the current checkout. The default invocation audits,
+classifies and safely cleans verified artifacts, then attempts a commit and PR
+for related work when the destination and full branch range are safe. It needs
+`gh-pr:commit` and `gh-pr:create`; their checks and failure policies apply.
+It never implies removal of the checkout.
 
-## Description
+`--audit-only` reports evidence, verdicts and proposed actions without changing
+the checkout, index, remote, PRs or worktrees. Help does not inspect the repo.
 
-Explain every untracked or modified entry that blocks a worktree removal: what
-it is, who created it and when, and whether to commit it, close a `.gitignore`
-gap for it, discard it, or preserve it. Disposes of the safe cases (symlinks
-with a surviving target, caches, setup-regenerable artifacts), then chains to
-`session:worktree-teardown` from the main repo when removal is the goal.
+Removal requires a separate explicit request, a linked worktree, clean state,
+and a verified merge into base; an open PR or a push is not a merge. The
+`session:worktree-teardown` preflight still applies, without implicit `--force`.
 
-## Arguments
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `<checkout-path>` | Worktree or checkout to audit. | current directory |
-| `-h` / `--help` / `help` | Print this help and stop. | — |
+Uncertain, unique or sensitive work is preserved. Staging, conflicts, operations
+in progress, unknown destination or unrelated branch history block writes. A
+tracked revert needs path-specific authorization or proven regeneration, plus a
+lossless external backup and restoration instructions. See `workflow.md`.
 
 ## Examples
 
 ```
-/session:worktree-audit ../my-app-claude-1
 /session:worktree-audit
+/session:worktree-audit '../my app-worktree' --audit-only
 /session:worktree-audit -h
 ```
-
-## Stop conditions
-
-- Path missing or not a git checkout → print the error, stop.
-- Any artifact judged "commit" → hand off to `gh-pr:commit` / `session:handoff`, stop.
-- Any artifact judged "preserve" without the user's go-ahead → report, stop.
-- `unpushed>0` → hand off to `gh-pr:create` / `git push` (never `--force`), stop.
-- Teardown pre-flight still refuses → report its `Error:` line, stop. Never
-  retry with `--force` unless the user says so.
-
-## Never
-
-- Recursive or trailing-slash `rm` on a symlink; `rm -r` on a real dir before
-  `[ ! -L <dir> ]`, or on anything tracked or judged preserve.
-- `git worktree remove` by hand.
-- Editing `.gitignore` or other repo files (a follow-up issue is proposed instead).
