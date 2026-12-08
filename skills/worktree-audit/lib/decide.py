@@ -63,13 +63,18 @@ def decision(s):
             return result('stop', 'symlink target missing')
         if item['kind'] == 'untracked-dir' and item.get('not_symlink') is not True:
             return result('stop', 'directory identity unverified')
-        if item['kind'] == 'tracked-revert' and (item.get('revert_authorized') is not True or item.get('backup_verified') is not True):
-            return result('stop', 'revert authorization or backup missing')
+        if item['kind'] == 'tracked-revert':
+            if item.get('revert_authorized') is not True or item.get('backup_verified') is not True:
+                return result('stop', 'revert authorization or backup missing')
+            if flag('protected_branch'):
+                if not flag('switch_safe'):
+                    return result('stop', 'cannot safely create feature branch')
+                return result('create_branch')
         return result('revert' if item['kind'] == 'tracked-revert' else 'discard', path=item['path'], kind=item['kind'])
     paths = s.get('commit_paths')
     if not isinstance(paths, list) or any(not isinstance(p, str) or not p for p in paths):
         raise ValueError('missing or invalid commit_paths')
-    if any('\x00' in p or p.endswith('/') or PurePosixPath(p).is_absolute() or any(part in ('.', '..') for part in p.split('/')) for p in paths):
+    if any('\x00' in p or p.startswith(('-', ':')) or p.endswith('/') or PurePosixPath(p).is_absolute() or any(part in ('.', '..') for part in p.split('/')) for p in paths):
         return result('stop', 'unsafe commit path')
     if state == 'merged' and (paths or flag('unmerged_commits') or flag('needs_push')):
         return result('stop', 'merged PR does not cover current branch')
@@ -81,7 +86,7 @@ def decision(s):
         if paths:
             return result('commit', paths=paths)
     unmerged = flag('unmerged_commits')
-    if state == 'none' and flag('needs_push') and not unmerged:
+    if flag('needs_push') and not unmerged:
         return result('stop', 'inconsistent branch and push state')
     if state == 'open' and flag('needs_push'):
         return result('push')

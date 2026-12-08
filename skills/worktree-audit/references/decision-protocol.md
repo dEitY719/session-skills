@@ -37,4 +37,28 @@ feed a simulated success back into the next observation. Confirm the actual
 HEAD, index, paths, branch, remote and PR after every action. In particular,
 a failed create after a successful push is retried by observing the existing
 branch and PR state, not by committing again. `needs_push` is based on a
-verified remote comparison; no upstream alone means unknown, not false.
+verified remote comparison; no upstream alone means unknown, not false. For a
+new branch, query the exact remote branch explicitly: a successful lookup
+proving it absent sets `needs_push=true`; a lookup error is unknown and blocks.
+Set `unmerged_commits=true` only after comparing the full branch against the
+verified base. The selected target and exact branch must match the PR lookup.
+
+## Example observation
+
+After verifying a new feature branch with one related commit, a confirmed
+absent remote branch, no existing PR, and a clean index, a valid input is:
+
+```json
+{"audit_only":false,"local_ok":true,"target_ok":true,"dependencies_ok":true,
+ "scope_ok":true,"snapshot_current":true,"sensitive":false,"uncertain":false,
+ "protected_branch":false,"switch_safe":true,"unmerged_commits":true,
+ "needs_push":true,"remove_requested":false,"linked_worktree":true,
+ "merge_in_base":false,"checkout_clean":true,"commit_paths":[],
+ "cleanup":[],"pr_state":"none"}
+```
+
+The action is `create_pr`. `local_ok` comes only from the preflight;
+`target_ok` from successful pinned remote/base/PR queries; `scope_ok` from
+inspecting the complete base-to-HEAD range; `snapshot_current` from the
+immediate HEAD/index/path recheck. Classification and secret evidence must be
+independently inspected; no file name or mtime alone supplies those booleans.

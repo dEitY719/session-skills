@@ -23,6 +23,11 @@ as a write-only tool, so they degrade. Only the three worktree skills are pure
 | `worktree-audit` | full | full | full | full | full | full |
 | `worktree-teardown` | full | full, confirm in chat | full | full | full, confirm in chat | full, confirm in chat |
 
+`worktree-audit` requires bash, python3, git and gh; its default flow also
+requires the installed `gh-pr:commit` and `gh-pr:create` skills. Harnesses
+without a Skill tool read and follow those skills inline from the target
+checkout. Missing dependencies stop the default flow.
+
 *unavailable* — the skill declares `CronCreate` / `CronDelete`, tools that start
 a fresh agent turn at a wall-clock time. No other harness has an equivalent, and
 there is no workaround: a `sleep`, a backgrounded shell command, an `at` job, or

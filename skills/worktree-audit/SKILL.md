@@ -4,6 +4,7 @@ description: >-
   Audit a checkout's leftover work, safely clean verified artifacts and carry
   related changes through commit and PR. Use /session:worktree-audit or
   --audit-only for a read-only report; removal requires an explicit request.
+  Also use for "워크트리 삭제가 안 돼", "커밋해야 해?", or "cleanup worktree leftovers".
 disable-model-invocation: true
 license: MIT
 allowed-tools: Bash, Read, Grep, Glob, Skill
@@ -20,7 +21,7 @@ metadata:
 ## Help and arguments
 
 `-h`, `--help`, or `help` prints `references/help.md` verbatim and stops.
-Otherwise accept `[<checkout-path>] [--audit-only]`, defaulting to the current
+Otherwise accept `[<checkout-path>] [--audit-only]` in either order, defaulting to the current
 checkout. Reject extra or unknown arguments. The default invocation authorizes
 safe cleanup and commit/PR of related work, but does not request worktree
 removal or authorize arbitrary tracked reverts. `--audit-only` performs no

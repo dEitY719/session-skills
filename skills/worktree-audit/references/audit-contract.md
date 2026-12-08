@@ -38,7 +38,7 @@ STATUS:<TAB>checkout=<abs><TAB>branch=<b><TAB>base=<ref|none><TAB>branch_first_c
 | `ignored_by` | `git check-ignore -v --no-index` rule as `<file>:<line>:<pattern>`. |
 | `when` | mtime vs the merge-base with the first of `origin/main`, `main`, `master` that exists (worktree-spawn's order) and the last branch commit: `before-branch`, `during-branch`, `after-last-commit`, `unknown`. |
 | `documented_in` | `grep -lwF` (whole word) of the relative path in the **tracked** `README*`, `setup.sh`, `run.sh`, `local-ci.sh`, `Makefile`, `scripts/*`, excluding the artifact itself and anything inside it. |
-| `unpushed` | `git rev-list --count @{u}..HEAD`, the test worktree-teardown blocks on; `none-upstream` when no upstream is set (not a block). |
+| `unpushed` | `git rev-list --count @{u}..HEAD`, the test worktree-teardown blocks on; `none-upstream` when no upstream is set (unknown remote state, not evidence of a push or merge). |
 
 `ARTIFACT` is printed before its `HINT`s; `STATUS` is always last, once.
 `artifacts` counts every `ARTIFACT` record, nested symlinks included.
@@ -72,4 +72,4 @@ bash, git, du, stat, grep, readlink, find, plus POSIX `cut`, `sed`, `tr`,
   them against `artifact-patterns.md` and what the session actually did.
 - **Name the creator.** `when` and `documented_in` are evidence for "the setup
   script made it during this branch"; the conclusion is yours.
-- **Remove anything.** Disposal follows the SKILL.md MUST NOT list.
+- **Remove anything.** Disposal follows the safety rules in `workflow.md`.
