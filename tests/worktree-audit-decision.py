@@ -78,7 +78,7 @@ class DecisionTests(unittest.TestCase):
 
     def test_missing_invalid_and_unsafe_evidence_fails_closed(self):
         for change in ({'target_ok': None}, {'scope_ok': 'true'},
-                       {'commit_paths': ['../outside']},
+                       {'commit_paths': ['../outside']}, {'commit_paths': [':(glob)*']}, {'commit_paths': ['--all']},
                        {'cleanup': [{'path': '/outside', 'kind': 'symlink',
                                      'verified': True, 'unchanged': True, 'target_exists': True}]}):
             self.assertEqual(decide(baseline(**change))['action'], 'stop')
@@ -93,7 +93,7 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(fake.step(), 'stop')
 
     def test_existing_pr_pushed_after_new_commit_and_reused(self):
-        fake = FakeSkills(baseline(commit_paths=['file'], pr_state='open', needs_push=True))
+        fake = FakeSkills(baseline(commit_paths=['file'], pr_state='open', needs_push=True, unmerged_commits=True))
         self.assertEqual([fake.step() for _ in range(3)], ['commit', 'push', 'report'])
         self.assertNotIn('create_pr', fake.calls)
 
@@ -111,7 +111,7 @@ class DecisionTests(unittest.TestCase):
         for action, state in (
             ('create_branch', baseline(protected_branch=True, commit_paths=['file'])),
             ('commit', baseline(commit_paths=['file'])),
-            ('push', baseline(pr_state='open', needs_push=True)),
+            ('push', baseline(pr_state='open', needs_push=True, unmerged_commits=True)),
             ('create_pr', baseline(unmerged_commits=True)),
         ):
             with self.subTest(action=action):
@@ -140,7 +140,13 @@ class DecisionTests(unittest.TestCase):
                 'unchanged': True, 'revert_authorized': True, 'backup_verified': False}
         self.assertEqual(decide(baseline(cleanup=[item]))['action'], 'stop')
         item['backup_verified'] = True
+        self.assertEqual(decide(baseline(cleanup=[item], protected_branch=True))['action'], 'create_branch')
         self.assertEqual(decide(baseline(cleanup=[item]))['action'], 'revert')
+
+    def test_inconsistent_push_and_closed_pr_stop(self):
+        for state in ('open', 'none'):
+            self.assertEqual(decide(baseline(pr_state=state, needs_push=True))['action'], 'stop')
+        self.assertEqual(decide(baseline(pr_state='closed'))['action'], 'stop')
 
     def test_only_merged_clean_linked_requested_may_teardown(self):
         self.assertEqual(decide(baseline(pr_state='open', remove_requested=True))['action'], 'report')

@@ -68,6 +68,12 @@ preserves every path and index entry and the branch name is not checked out in
 another worktree; otherwise stop. Do not commit to a protected branch or bypass
 hooks. Do not rewrite history or force push.
 
+Before invoking `gh-pr:commit` or `gh-pr:create`, run the skill from the
+resolved target checkout root: verify the active cwd with `git rev-parse
+--show-toplevel` and stop if it differs. If the harness has no Skill tool,
+read the installed skill's `SKILL.md` and follow it inline from that checkout;
+never substitute raw commands for its gates. Return to the original cwd after.
+
 Call `gh-pr:commit` for the explicitly approved related paths only; verify the
 resulting commit and index. Since that skill stages relevant files itself,
 stop if it cannot honor the path selection or if any staged entries exist.
