@@ -1,7 +1,7 @@
 # Leftover artifact catalog
 
-Default verdicts for entries that commonly block a worktree teardown. A default
-is a starting point; the evidence from `lib/audit.sh` can overrule it.
+Common entries to investigate. These are leads, not proof of origin, safety,
+or regenerability. Verify contents and regeneration before any discard.
 
 | Pattern | Usual origin | Default verdict | Before removing |
 |---|---|---|---|
@@ -13,8 +13,8 @@ is a starting point; the evidence from `lib/audit.sh` can overrule it.
 | `.setup.lock` and similar completion markers | setup scripts | discard | none |
 | any symlink into another checkout | manual or scripted linking | discard the link only | target survives; never recurse |
 | `logs/`, `*.log`, dumps, eval results | test or eval runs | preserve | ask the user, or archive |
-| modified tracked file | the session's own work | commit (hand off) | none -- not this skill's to commit |
-| new untracked source file | the session's own work | commit (hand off) | none |
+| modified tracked file | the session's own work | commit candidate | inspect intent and secrets before commit |
+| new untracked source file | the session's own work | commit candidate | inspect intent and secrets before commit |
 
 ## Real case: symlinked venv behind a dir-only ignore rule
 

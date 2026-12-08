@@ -17,6 +17,7 @@
 #
 # Exit codes: 0 audit completed (zero artifacts included); 1 bad parameters.
 set -u
+export GIT_OPTIONAL_LOCKS=0
 
 usage() { echo "Usage: bash audit.sh <checkout-path>" >&2; }
 

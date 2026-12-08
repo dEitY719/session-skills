@@ -91,12 +91,12 @@ identically here and on Claude Code.
   changes or unpushed commits; `--force` is the user's explicit override.
   OpenCode has no structured question tool — ask in the conversation and wait
   for a real answer before forcing anything.
-- `worktree-audit` deletes only on a discard verdict and only untracked,
-  regenerable or setup-documented entries: a symlink with `rm <link>` after
-  confirming its target survives, a real directory (cache, `node_modules`, a
-  real `.venv`) with `rm -r <dir>` after `[ ! -L <dir> ]`. Preserve-verdict data
-  needs the user's confirmation. It never edits `.gitignore`, commits, or
-  pushes, and hands removal to `worktree-teardown`.
+- `worktree-audit` preserves uncertain or sensitive work, safely cleans only
+  verified generated artifacts, and delegates related commits and PRs after
+  destination and branch-range checks. `--audit-only` makes no changes. Tracked
+  reverts require proof or explicit path instructions and a lossless backup.
+  Removal requires an explicit request and confirmed merge; it delegates to
+  `worktree-teardown`, never edits `.gitignore` and never assumes push means merge.
 - `worktree-spawn` never nests: from a linked worktree it spawns a sibling of
   main, or adopts the current one when its branch matches `--task`, and stages
   with explicit `git add <path>` in `git-crypt` repos.
