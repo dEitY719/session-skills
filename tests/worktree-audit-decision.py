@@ -148,6 +148,20 @@ class DecisionTests(unittest.TestCase):
             self.assertEqual(decide(baseline(pr_state=state, needs_push=True))['action'], 'stop')
         self.assertEqual(decide(baseline(pr_state='closed'))['action'], 'stop')
 
+    def test_incomplete_cleanup_and_directory_identity_stop(self):
+        item = {'path': 'cache', 'kind': 'untracked-dir', 'verified': True,
+                'unchanged': True, 'not_symlink': True}
+        for key in ('verified', 'unchanged', 'not_symlink'):
+            candidate = dict(item, **{key: False})
+            self.assertEqual(decide(baseline(cleanup=[candidate]))['action'], 'stop')
+        self.assertEqual(decide(baseline(cleanup=[item]))['action'], 'discard')
+        file_item = {'path': 'cache-file', 'kind': 'untracked-file',
+                     'verified': True, 'unchanged': True}
+        self.assertEqual(decide(baseline(cleanup=[file_item]))['action'], 'discard')
+        revert = {'path': 'generated', 'kind': 'tracked-revert', 'verified': True,
+                  'unchanged': True, 'revert_authorized': False, 'backup_verified': True}
+        self.assertEqual(decide(baseline(cleanup=[revert]))['action'], 'stop')
+
     def test_only_merged_clean_linked_requested_may_teardown(self):
         self.assertEqual(decide(baseline(pr_state='open', remove_requested=True))['action'], 'report')
         self.assertEqual(decide(baseline(pr_state='merged', remove_requested=True,
